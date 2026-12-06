@@ -1,17 +1,3 @@
-# The prompt (version 1)
-
-This exact text is used in the n8n node **Classify city (LLM)**. The last line, `{{ $json.text }}`, is an n8n expression: n8n replaces it with the text that was extracted from the PDF.
-
-Model: `nvidia/nemotron-3.5-lightning:free` via OpenRouter, temperature 0.
-
-## Design ideas
-
-- **Rule-based, not gut feeling:** the model first rates six criteria with fixed thresholds, then applies fixed rules. This makes results reproducible and explainable.
-- **"When in doubt, choose the lower rating":** a clear tie-break rule, so the model does not guess optimistically.
-- **"Facts beat tone":** blog posts can be very positive or very negative. Only facts may count.
-- **Fixed one-line answer format:** the ratings make the decision visible, and the `CLASS=` part is easy for n8n to read.
-- **The labels are identical** in the prompt, the Edit Fields expression, the Switch rules and the folder names.
-
 ## Prompt text
 
 ```text
