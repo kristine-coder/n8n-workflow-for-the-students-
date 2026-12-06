@@ -4,8 +4,6 @@ An n8n workflow that reads PDFs about cities and uses a language model to decide
 
 Hands on AI, Empirical Lab, DHBW Karlsruhe, graded assignment (presentation on 7 December 2026).
 
-![Pipeline](presentation/preview/slide6.png)
-
 ## Result
 
 The model gave the same class as our own expectation (written down before the run) for **13 of 14 PDFs (93%)**.
@@ -40,8 +38,7 @@ Unexpected answers go to a `needs_review` folder, so no file is lost.
 | [`pdfs/`](pdfs) | The 14 city PDFs (fictional profiles, no personal data) |
 | [`city-profiles/`](city-profiles) | The same texts as plain text files |
 | [`results/`](results) | Expected classes, model results, statistics summary |
-| [`presentation/`](presentation) | Slides (PowerPoint), speaker notes (Word), slide previews |
-| [`scripts/`](scripts) | Python helpers: create PDFs, build the workflow, analyse results, build the slides |
+| [`scripts/`](scripts) | Python helpers: create PDFs, build the workflow, analyse results |
 
 ## Run it yourself
 

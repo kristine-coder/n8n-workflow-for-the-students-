@@ -5,5 +5,8 @@
 __pycache__/
 *.pyc
 
+# Presentation files (kept locally only)
+presentation/
+
 # Office lock files
 ~$*
