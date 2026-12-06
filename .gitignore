@@ -1,0 +1,9 @@
+# n8n run logs (large, machine-specific)
+*.log
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Office lock files
+~$*

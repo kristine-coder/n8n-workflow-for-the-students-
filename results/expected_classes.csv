@@ -1,0 +1,15 @@
+file_name,city,expected_class,expected_ratings,note
+athens_guide.pdf,Athens,hardly_student_friendly,A=2 B=0 C=0 D=1 E=1 F=0 total=4,cheap housing but slow visa and Greek-only offices
+budapest_guide.pdf,Budapest,partly_student_friendly,A=2 B=1 C=1 D=2 E=2 F=1 total=9,borderline case: cheap but few English jobs; one point below very
+dublin_guide.pdf,Dublin,partly_student_friendly,A=0 B=2 C=2 D=1 E=1 F=2 total=8,English-speaking but extreme rents
+krakow_guide.pdf,Krakow,very_student_friendly,A=2 B=1 C=2 D=2 E=2 F=2 total=11,clear positive case
+leipzig_guide.pdf,Leipzig,very_student_friendly,A=2 B=1 C=1 D=2 E=2 F=2 total=10,cheap and well organised; German needed in daily life
+lisbon_blog.pdf,Lisbon,hardly_student_friendly,A=0 B=0 C=2 D=1 E=1 F=0 total=4,difficult case: very positive tone but negative facts
+lisbon_guide.pdf,Lisbon,partly_student_friendly,A=0 B=1 C=2 D=2 E=1 F=1 total=7,housing crisis
+milan_guide.pdf,Milan,hardly_student_friendly,A=0 B=0 C=1 D=1 E=1 F=1 total=4,expensive and slow permits
+munich_blog.pdf,Munich,very_student_friendly,A=1 B=2 C=1 D=2 E=2 F=2 total=10,difficult case: negative tone but positive facts
+munich_guide.pdf,Munich,partly_student_friendly,A=0 B=2 C=1 D=2 E=2 F=2 total=9,great city but very expensive housing
+northbridge_guide.pdf,Northbridge,insufficient_information,A=N B=N C=N D=N E=1 F=N,difficult case: marketing text without facts
+portvale_guide.pdf,Portvale,not_student_friendly,A=0 B=0 C=0 D=0 E=0 F=0 total=0,clear negative case (invented city)
+vienna_guide.pdf,Vienna,very_student_friendly,A=1 B=2 C=2 D=2 E=2 F=2 total=11,clear positive case
+zurich_guide.pdf,Zurich,hardly_student_friendly,A=0 B=1 C=1 D=1 E=2 F=1 total=6,excellent city but very expensive and work is restricted

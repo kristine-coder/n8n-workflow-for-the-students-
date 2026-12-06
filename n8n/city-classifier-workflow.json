@@ -1,0 +1,557 @@
+{
+  "id": "cityClassifierEN",
+  "name": "City Student-Friendliness Classifier (English)",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "id": "start-execute-workflow",
+      "name": "Start (Execute workflow)"
+    },
+    {
+      "parameters": {
+        "fileSelector": "C:/Users/USER/.n8n-files/cities/inbox/*.pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        300
+      ],
+      "id": "read-pdfs-from-inbox",
+      "name": "Read PDFs from inbox"
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        460
+      ],
+      "id": "extract-text-from-pdf",
+      "name": "Extract text from PDF"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a strict, rule-based classifier. You read a document about a city and decide how student-friendly the city is for INTERNATIONAL students.\n\nSTEP 1 - RATE SIX CRITERIA\nRate each criterion using ONLY facts written in the document:\n2 = clearly good, 1 = mixed or average, 0 = clearly bad, N = not mentioned in the document.\nIf you are unsure between two ratings, ALWAYS choose the lower one.\nIgnore the tone of the text. An enthusiastic or a negative writing style must not change any rating. Only facts count.\n\nA) Housing and living costs\n   2 = a room costs up to 450 EUR per month and is easy to find\n   1 = 451 to 650 EUR per month, OR cheap but with long waiting lists\n   0 = more than 650 EUR per month, OR a severe housing shortage\nB) Visa and residence permit\n   2 = clear process and the permit is issued within about 6 weeks\n   1 = clear process, but it takes 1 to 3 months or appointments are hard to get\n   0 = unclear process, more than 3 months, or forms only in the local language\nC) Language (English)\n   2 = many English-taught programmes AND daily life and offices are possible in English\n   1 = English at university, but daily life and offices mostly need the local language\n   0 = few English programmes and little English in daily life\nD) Public transport\n   2 = good network AND a semester ticket or a student discount of at least 50 percent\n   1 = good network but a small or no discount, OR a discount but unreliable service\n   0 = poor or irregular service and no discount\nE) Safety\n   2 = described as safe\n   1 = mostly safe, but with some problems (pickpocketing, unsafe areas at night)\n   0 = serious safety problems\nF) Part-time jobs and university support\n   2 = at least 20 hours of work per week allowed, jobs in English available, AND an active international office\n   1 = only some of these\n   0 = work strongly restricted or no jobs, and little support\n\nSTEP 2 - DECIDE THE CLASS\n1. If 3 or more criteria are N, the class is insufficient_information. Stop here.\n2. Otherwise add up the six ratings (N counts as 0). This is the TOTAL (0 to 12).\n   TOTAL 10 to 12 = very_student_friendly\n   TOTAL 7 to 9   = partly_student_friendly\n   TOTAL 4 to 6   = hardly_student_friendly\n   TOTAL 0 to 3   = not_student_friendly\n3. Knock-out rule: if A = 0 or B = 0, the class can be at most partly_student_friendly.\n\nSTEP 3 - ANSWER FORMAT\nAnswer with exactly ONE line in this format and nothing else:\nA=<rating>; B=<rating>; C=<rating>; D=<rating>; E=<rating>; F=<rating>; TOTAL=<number>; CLASS=<label>\n\nThe label must be exactly one of:\nvery_student_friendly\npartly_student_friendly\nhardly_student_friendly\nnot_student_friendly\ninsufficient_information\n\nNo explanation. No markdown. No quotes.\n\nDOCUMENT:\n{{ $json.text }}",
+        "batching": {
+          "batchSize": 1,
+          "delayBetweenBatches": 3000
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        660,
+        460
+      ],
+      "id": "classify-city-llm",
+      "name": "Classify city (LLM)",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "model": "nvidia/nemotron-3.5-lightning:free",
+        "options": {
+          "temperature": 0
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        660,
+        680
+      ],
+      "id": "openrouter-chat-model",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "mAdW9pH6kZkTLBjI",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        900,
+        300
+      ],
+      "id": "merge-pdf-and-answer",
+      "name": "Merge PDF and answer"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "city",
+              "name": "city",
+              "value": "={{ $json.fileName.split('_')[0].charAt(0).toUpperCase() + $json.fileName.split('_')[0].slice(1) }}",
+              "type": "string"
+            },
+            {
+              "id": "model-class",
+              "name": "model_class",
+              "value": "={{ (String($json.text || '').toLowerCase().match(/very_student_friendly|partly_student_friendly|hardly_student_friendly|not_student_friendly|insufficient_information/g) || ['needs_review']).pop() }}",
+              "type": "string"
+            },
+            {
+              "id": "model-answer",
+              "name": "model_answer",
+              "value": "={{ $json.text ? $json.text.trim() : 'ERROR: ' + ($json.error || 'no answer from the model') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "include": "selected",
+        "includeFields": "fileName",
+        "options": {
+          "stripBinary": false
+        }
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        300
+      ],
+      "id": "edit-fields-keep-class-and-file-name",
+      "name": "Edit Fields (keep class and file name)"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-very_student_friendly",
+                    "leftValue": "={{ $json.model_class }}",
+                    "rightValue": "very_student_friendly",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "very_student_friendly"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-partly_student_friendly",
+                    "leftValue": "={{ $json.model_class }}",
+                    "rightValue": "partly_student_friendly",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "partly_student_friendly"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-hardly_student_friendly",
+                    "leftValue": "={{ $json.model_class }}",
+                    "rightValue": "hardly_student_friendly",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "hardly_student_friendly"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-not_student_friendly",
+                    "leftValue": "={{ $json.model_class }}",
+                    "rightValue": "not_student_friendly",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "not_student_friendly"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "rule-insufficient_information",
+                    "leftValue": "={{ $json.model_class }}",
+                    "rightValue": "insufficient_information",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "insufficient_information"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "needs_review"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1360,
+        300
+      ],
+      "id": "switch-by-class",
+      "name": "Switch by class"
+    },
+    {
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "fileName": "classification_results.csv"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1360,
+        760
+      ],
+      "id": "convert-results-to-csv",
+      "name": "Convert results to CSV"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "C:/Users/USER/.n8n-files/cities/results/classification_results.csv",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        760
+      ],
+      "id": "save-results-table",
+      "name": "Save results table"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:/Users/USER/.n8n-files/cities/very_student_friendly/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        -100
+      ],
+      "id": "save-to-very-student-friendly",
+      "name": "Save to very_student_friendly"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:/Users/USER/.n8n-files/cities/partly_student_friendly/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        40
+      ],
+      "id": "save-to-partly-student-friendly",
+      "name": "Save to partly_student_friendly"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:/Users/USER/.n8n-files/cities/hardly_student_friendly/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        180
+      ],
+      "id": "save-to-hardly-student-friendly",
+      "name": "Save to hardly_student_friendly"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:/Users/USER/.n8n-files/cities/not_student_friendly/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        320
+      ],
+      "id": "save-to-not-student-friendly",
+      "name": "Save to not_student_friendly"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:/Users/USER/.n8n-files/cities/insufficient_information/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        460
+      ],
+      "id": "save-to-insufficient-information",
+      "name": "Save to insufficient_information"
+    },
+    {
+      "parameters": {
+        "operation": "write",
+        "fileName": "=C:/Users/USER/.n8n-files/cities/needs_review/{{ $json.fileName }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1.1,
+      "position": [
+        1700,
+        600
+      ],
+      "id": "save-to-needs-review",
+      "name": "Save to needs_review"
+    }
+  ],
+  "connections": {
+    "Start (Execute workflow)": {
+      "main": [
+        [
+          {
+            "node": "Read PDFs from inbox",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDFs from inbox": {
+      "main": [
+        [
+          {
+            "node": "Merge PDF and answer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract text from PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract text from PDF": {
+      "main": [
+        [
+          {
+            "node": "Classify city (LLM)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify city (LLM)": {
+      "main": [
+        [
+          {
+            "node": "Merge PDF and answer",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Classify city (LLM)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge PDF and answer": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields (keep class and file name)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields (keep class and file name)": {
+      "main": [
+        [
+          {
+            "node": "Switch by class",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Convert results to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch by class": {
+      "main": [
+        [
+          {
+            "node": "Save to very_student_friendly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to partly_student_friendly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to hardly_student_friendly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to not_student_friendly",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to insufficient_information",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Save to needs_review",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert results to CSV": {
+      "main": [
+        [
+          {
+            "node": "Save results table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

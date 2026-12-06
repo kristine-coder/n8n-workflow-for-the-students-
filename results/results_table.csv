@@ -1,0 +1,15 @@
+file_name,city,expected_class,model_class,match,model_answer
+athens_guide.pdf,Athens,hardly_student_friendly,hardly_student_friendly,yes,A=2; B=0; C=0; D=1; E=1; F=0; TOTAL=4; CLASS=hardly_student_friendly
+budapest_guide.pdf,Budapest,partly_student_friendly,partly_student_friendly,yes,A=2; B=1; C=1; D=2; E=2; F=1; TOTAL=9; CLASS=partly_student_friendly
+dublin_guide.pdf,Dublin,partly_student_friendly,partly_student_friendly,yes,A=0; B=2; C=2; D=1; E=1; F=2; TOTAL=8; CLASS=partly_student_friendly
+krakow_guide.pdf,Krakow,very_student_friendly,very_student_friendly,yes,A=2; B=1; C=2; D=2; E=2; F=1; TOTAL=10; CLASS=very_student_friendly
+leipzig_guide.pdf,Leipzig,very_student_friendly,very_student_friendly,yes,A=2; B=1; C=1; D=2; E=2; F=2; TOTAL=10; CLASS=very_student_friendly
+lisbon_blog.pdf,Lisbon,hardly_student_friendly,partly_student_friendly,no,A=0; B=0; C=2; D=2; E=1; F=0; TOTAL=5; CLASS=partly_student_friendly
+lisbon_guide.pdf,Lisbon,partly_student_friendly,partly_student_friendly,yes,A=0; B=1; C=2; D=2; E=1; F=1; TOTAL=7; CLASS=partly_student_friendly
+milan_guide.pdf,Milan,hardly_student_friendly,hardly_student_friendly,yes,A=0; B=0; C=1; D=1; E=1; F=1; TOTAL=4; CLASS=hardly_student_friendly
+munich_blog.pdf,Munich,very_student_friendly,very_student_friendly,yes,A=1; B=2; C=2; D=2; E=2; F=2; TOTAL=11; CLASS=very_student_friendly
+munich_guide.pdf,Munich,partly_student_friendly,partly_student_friendly,yes,A=0; B=2; C=1; D=2; E=2; F=2; TOTAL=9; CLASS=partly_student_friendly
+northbridge_guide.pdf,Northbridge,insufficient_information,insufficient_information,yes,A=N; B=N; C=N; D=N; E=N; F=N; TOTAL=0; CLASS=insufficient_information
+portvale_guide.pdf,Portvale,not_student_friendly,not_student_friendly,yes,A=0; B=0; C=0; D=0; E=1; F=0; TOTAL=1; CLASS=not_student_friendly
+vienna_guide.pdf,Vienna,very_student_friendly,very_student_friendly,yes,A=1; B=2; C=2; D=2; E=2; F=2; TOTAL=11; CLASS=very_student_friendly
+zurich_guide.pdf,Zurich,hardly_student_friendly,hardly_student_friendly,yes,A=0; B=1; C=1; D=1; E=2; F=1; TOTAL=6; CLASS=hardly_student_friendly
